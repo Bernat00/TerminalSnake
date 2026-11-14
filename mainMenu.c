@@ -44,7 +44,7 @@ int mapToAppState(MenuOption opt){
 
 
 /// @brief does the main menu
-/// @param ts the size of the terminla (at least we hope its that size)
+/// @param settings contains the size of the terminal (at least we hope its that size)
 /// @return the selected AppState
 AppState mainMenu(Settings *settings) {
     TerminalSize *ts = &(settings->terminalSize);
