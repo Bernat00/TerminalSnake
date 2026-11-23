@@ -58,7 +58,7 @@ typedef struct
 {
     Difficulty difficulty;
     TerminalSize terminalSize;
-    bool autoResize;
+    //bool autoResize;
 } Settings;
 
 
