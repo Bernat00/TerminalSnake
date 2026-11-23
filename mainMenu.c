@@ -3,6 +3,7 @@
 #include <string.h>
 #include "econio.h"
 #include "states.h"
+#include "terminalHelpers.h"
 
 typedef enum {
     PLAY,
@@ -49,6 +50,13 @@ int mapToAppState(MenuOption opt){
         }
 }
 
+void drawMenu(TerminalSize *ts, int selectedMenuINdex){
+    for (int i = 0; i < MENU_ITEM_COUNT; i++)
+    {
+        drawMenuOpt(i, ts, selectedMenuINdex == i);
+    }
+}
+
 
 /// @brief does the main menu
 /// @param settings contains the size of the terminal (at least we hope its that size)
@@ -62,50 +70,64 @@ AppState mainMenu(Settings *settings) {
 
     
 
-    for (int i = 0; i < MENU_ITEM_COUNT; i++)
-    {
-        drawMenuOpt(i, ts, selectedMenuINdex == i);
-    }
+    drawMenu(ts, selectedMenuINdex);
     
-
-    while (true) {       
-        int key = econio_getch();
-
-        switch (key)
+    int c = 0;
+    while (true) {
+        if(econio_kbhit())
         {
-        case 'w':
-        case 'W':
-        case KEY_UP:
-                drawMenuOpt(selectedMenuINdex, ts, false);
+            int key = econio_getch();
+            
+            switch (key)
+            {
+            case 'w':
+            case 'W':
+            case KEY_UP:
+                    drawMenuOpt(selectedMenuINdex, ts, false);
 
-                if(selectedMenuINdex == 0)
-                    selectedMenuINdex = MENU_ITEM_COUNT - 1;
-                else selectedMenuINdex--;
+                    if(selectedMenuINdex == 0)
+                        selectedMenuINdex = MENU_ITEM_COUNT - 1;
+                    else selectedMenuINdex--;
+
+                    drawMenuOpt(selectedMenuINdex, ts, true);
+                break;
+
+            
+            case 's':
+            case 'S':
+            case KEY_DOWN:
+                drawMenuOpt(selectedMenuINdex, ts, false);
+                
+                if(selectedMenuINdex == MENU_ITEM_COUNT-1)
+                    selectedMenuINdex = 0;
+                else selectedMenuINdex++;
 
                 drawMenuOpt(selectedMenuINdex, ts, true);
-            break;
-
-        
-        case 's':
-        case 'S':
-        case KEY_DOWN:
-            drawMenuOpt(selectedMenuINdex, ts, false);
-            
-            if(selectedMenuINdex == MENU_ITEM_COUNT-1)
-                selectedMenuINdex = 0;
-            else selectedMenuINdex++;
-
-            drawMenuOpt(selectedMenuINdex, ts, true);
-            
-            break;
-
-
-        case 10:
-        case 13:
+                
+                break;
+                
+                
+            case 10:
+            case 13:
 
             return mapToAppState(selectedMenuINdex);
-
+            
+            }
         }
-    
+        else{
+            econio_sleep(1/30.0);
+        }
+
+        c++;
+        if(TERMINAL_GETSIZE_SUPPORT && c == 15){ // ki lehetne szervezni egy funcba h mashol is legyen
+            c = 0;
+            TerminalSize prev = settings->terminalSize; 
+            get_terminal_size(&settings->terminalSize);
+
+            if(prev.w != settings->terminalSize.w || prev.h != settings->terminalSize.h){
+                econio_clrscr();
+                drawMenu(ts, selectedMenuINdex);
+            }
+        }
     }
 }
