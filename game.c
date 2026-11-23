@@ -19,6 +19,9 @@ const char *snakeBodyP = &_snakebody;
 
 
 
+/// @brief Determines whether the snake hit an apple, itself, or a wall.
+/// @param gs current game state
+/// @return the type of collision detected
 Collidable collide(GameState *gs){
     TerminalSize *ts = &(gs->settings.terminalSize); //todo ez mennyire számít mókolásnak?
     SnakeNode *s = gs->snake.head;
@@ -39,6 +42,8 @@ Collidable collide(GameState *gs){
 }
 
 
+/// @brief Reads keyboard input and updates the snake direction.
+/// @param gs game state whose snake direction may be updated
 void handleInput(GameState *gs){ //ezt egy kissé tulgondoltam
     if(econio_kbhit()) {       
         int key = econio_getch();
@@ -82,6 +87,9 @@ void handleInput(GameState *gs){ //ezt egy kissé tulgondoltam
     }
 }
 
+/// @brief Calculates the next position of the snake's head.
+/// @param gs current game state
+/// @return the next head position
 Point calcNextHeadPos(GameState *gs){
     Point next;
     next.x = gs->snake.head->value.x;
@@ -113,7 +121,52 @@ Point calcNextHeadPos(GameState *gs){
 }
 
 
+/// @brief generates a random position for the apple and places it into the GameState and prints it on the sreen
+/// @param gs the GameState
+void placeRandomApple(GameState *gs){
+    int snakeLen = snakeGetLen(&gs->snake);
 
+    int lenWOSnake = gs->settings.terminalSize.w * gs->settings.terminalSize.h - snakeLen;
+    int *occupied = (int*) malloc(sizeof(int) * snakeLen);
+
+    int i = 0;
+    for (SnakeNode *n = gs->snake.head; n != NULL; n = n->next, i++)
+    {
+        occupied[i] = n->value.x + (gs->settings.terminalSize.w * n->value.y);
+    }
+    
+
+    int generated = rand() % lenWOSnake;
+
+    int correction = 0;
+    for (i = 0; i < snakeLen; i++)
+    {
+        if(occupied[i] <= generated){
+            correction++;
+        }
+        else break;
+    }
+
+    free(occupied);
+
+    generated += correction;
+    
+
+    int y = generated / gs->settings.terminalSize.w;
+
+    gs->apple.y = y;
+    gs->apple.x = generated - y*gs->settings.terminalSize.w;
+
+    econio_textcolor(COL_RED);
+    econio_gotoxy(gs->apple.x, gs->apple.y);
+    printf(snakeBodyP);
+}
+
+
+
+/// @brief Runs the game loop until the snake collides.
+/// @param gs current game state
+/// @return the snake length when the game ends
 int thaLoop(GameState *gs){
     /*
         wait
@@ -138,12 +191,15 @@ int thaLoop(GameState *gs){
         switch (collide(gs))
         {
         case APPLE:
+            econio_textcolor(COL_GREEN);
             econio_gotoxy(next.x, next.y);
             printf(snakeBodyP);
+            placeRandomApple(gs);
             break;
 
 
         case NONE:
+            econio_textcolor(COL_GREEN); //ez se tul szep de idk
             econio_gotoxy(next.x, next.y);
             printf(snakeBodyP);
 
@@ -167,6 +223,9 @@ int thaLoop(GameState *gs){
         
         double toSleep = gs->settings.difficulty / 1000.0 - elapsedS;
 
+        if (gs->snakeDirection == LEFT || gs->snakeDirection == RIGHT)
+            toSleep /= 2;
+
         if(toSleep > 0)
             econio_sleep(toSleep);
 
@@ -177,6 +236,9 @@ int thaLoop(GameState *gs){
 }
 
 
+/// @brief Initializes and runs a game using the supplied settings.
+/// @param s game settings to use
+/// @return the snake length when the game ends
 int runGame(Settings *s){
     econio_clrscr();
 
@@ -199,6 +261,7 @@ int runGame(Settings *s){
     }
 
     for(SnakeNode *n = gs.snake.head; n != NULL; n = n->next){
+        econio_textcolor(COL_GREEN);
         econio_gotoxy(n->value.x, n->value.y);
         printf(snakeBodyP);
     }
@@ -212,10 +275,14 @@ int runGame(Settings *s){
     }
 
     gs.apple = apple;
+    econio_textcolor(COL_RED);
+    econio_gotoxy(apple.x, apple.y);
+    printf(snakeBodyP);
 
     int tmp = thaLoop(&gs);
     snakeFree(&gs.snake);
 
+    econio_textcolor(COL_WHITE);
     return tmp;
 
 }

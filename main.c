@@ -11,6 +11,9 @@ bool TERMINAL_GETSIZE_SUPPORT = false;
 
 
 
+/// @brief Gets the current terminal dimensions.
+/// @param ts destination for the terminal dimensions
+/// @return nonzero if the terminal size was read successfully, otherwise zero
 int get_terminal_size(TerminalSize *ts)
 {
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -30,12 +33,17 @@ int get_terminal_size(TerminalSize *ts)
 }
 
 
+/// @brief Requests a terminal resize.
+/// @param width requested terminal width
+/// @param height requested terminal height
 void resizeTerminal(int width, int height)
 {
     printf("\033[8;%d;%dt", height, width);
     fflush(stdout);
 }
 
+/// @brief Creates the default game settings.
+/// @return the default game settings
 Settings loadSettings(){
     TerminalSize ts;
     ts.w = 120;
@@ -50,6 +58,7 @@ Settings loadSettings(){
 }
 
 
+/// @brief Starts the application and controls its main state loop.
 int main() {
     econio_set_title("TerminalSnake");
     printf("\033[?25l"); //gpt azt mondta h ez hide-olja a cursort

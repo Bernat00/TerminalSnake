@@ -18,6 +18,10 @@ const char* const MENU_NAMES[] = {
     [QUIT] = "Quit"
 };
 
+/// @brief Draws one menu option at its position and selection state.
+/// @param opt menu option to draw
+/// @param ts terminal dimensions used to position the option
+/// @param isSelected whether the option is currently selected
 void drawMenuOpt(MenuOption opt, TerminalSize *ts, bool isSelected ){ //lehet const terminalsize kene
     int line = ts->h/2 - MENU_ITEM_COUNT/2;
 
@@ -30,6 +34,9 @@ void drawMenuOpt(MenuOption opt, TerminalSize *ts, bool isSelected ){ //lehet co
     if(isSelected) econio_textbackground(COL_BLACK);
 }
 
+/// @brief Converts a menu option to the corresponding application state.
+/// @param opt menu option to convert
+/// @return the corresponding application state
 int mapToAppState(MenuOption opt){
     switch (opt)
         {

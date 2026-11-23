@@ -7,12 +7,18 @@
 #include "debugmalloc.h"
 
 
+/// @brief Initializes an empty snake.
+/// @param s snake to initialize
 void snakeInit(Snake *s){
     s->head = NULL;
     s->tail = NULL;
 }
 
 
+/// @brief Adds a node with the given point to the snake's head.
+/// @param s snake to modify
+/// @param value point to add to the snake
+/// @return true if the node was added, otherwise false
 bool snakeAddFhirst(Snake *s, Point value){ //todo megkerdezni h erdemes e az ilyewneket pointerrel?
     if(s == NULL){
         return false;
@@ -38,6 +44,9 @@ bool snakeAddFhirst(Snake *s, Point value){ //todo megkerdezni h erdemes e az il
     return true;
 }
 
+/// @brief Removes the last node from the snake.
+/// @param s snake to modify
+/// @return true if the node was removed, otherwise false
 bool snakeDeleteLast(Snake *s) {
     if (s == NULL || s->tail == NULL)
         return false;
@@ -55,6 +64,9 @@ bool snakeDeleteLast(Snake *s) {
     return true;
 }
 
+/// @brief Releases all nodes owned by the snake.
+/// @param s snake whose nodes should be released
+/// @return true if the snake was released, otherwise false
 bool snakeFree(Snake *s){
     if(s == NULL || s->head == NULL || s->tail == NULL){
         return false;
@@ -71,6 +83,9 @@ bool snakeFree(Snake *s){
     return true;
 }
 
+/// @brief Returns the number of nodes in the snake.
+/// @param s snake to count
+/// @return the number of nodes, or -1 for an invalid or empty snake
 int snakeGetLen(Snake *s){
     if(s == NULL || s->head == NULL || s->tail == NULL){
         return -1;

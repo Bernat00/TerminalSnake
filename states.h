@@ -40,7 +40,6 @@ typedef struct SnakeNode
 } SnakeNode;
 
 
-/// @brief a head és a tail strázsák (nem tartalmaznak adatot)
 typedef struct
 {
     SnakeNode *head;
