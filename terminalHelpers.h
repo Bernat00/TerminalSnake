@@ -6,8 +6,7 @@
 
 extern bool TERMINAL_GETSIZE_SUPPORT;
 
-int get_terminal_size(TerminalSize *ts);
+bool get_terminal_size(TerminalSize *ts);
 void resizeTerminal(int width, int height);
-Settings loadSettings(void);
 
 #endif

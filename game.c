@@ -29,7 +29,7 @@ Collidable collide(GameState *gs){
     if(s->value.x == gs->apple.x && s->value.y == gs->apple.y)
         return APPLE;
     
-    if(s->value.x == 0 || s->value.y == 0 || s->value.x == ts->w-1 || s->value.y == ts->h-1)
+    if(s->value.x < 0 || s->value.y < 0 || s->value.x == ts->w || s->value.y == ts->h)
         return SELF_OR_WALL;
 
 
@@ -221,10 +221,11 @@ int thaLoop(GameState *gs){
             (end.tv_sec - start.tv_sec) +
             (end.tv_nsec - start.tv_nsec) / 1000000000.0;
         
-        double toSleep = gs->settings.difficulty / 1000.0 - elapsedS;
-
-        if (gs->snakeDirection == LEFT || gs->snakeDirection == RIGHT)
-            toSleep /= 2;
+            double toSleep;
+            if (gs->snakeDirection == LEFT || gs->snakeDirection == RIGHT){
+                toSleep = (gs->settings.difficulty/2) / 1000.0 - elapsedS;
+            }
+            else toSleep = gs->settings.difficulty / 1000.0 - elapsedS;
 
         if(toSleep > 0)
             econio_sleep(toSleep);

@@ -1,6 +1,7 @@
 #ifndef STATES_H
 #define STATES_H
 
+#include <stdbool.h>
 
 typedef enum
 {
@@ -58,7 +59,7 @@ typedef struct
 {
     Difficulty difficulty;
     TerminalSize terminalSize;
-    //bool autoResize;
+    bool autoResize;
 } Settings;
 
 

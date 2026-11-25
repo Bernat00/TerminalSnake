@@ -8,13 +8,15 @@
 const char settingsPath[] = "settings.txt";
 
 void saveSettings(Settings *s){
-    FILE *f = fopen(settingsPath, 'w');
-
-    fprintf(f, "DIFFICULTY=%d\nWIDTH=%d\nHEIGHT=%d", s->difficulty, s->terminalSize.w, s->terminalSize.h);
-    fclose(f);
+    FILE *f = NULL;
+    fopen_s(&f, settingsPath, "w");
+    if(f != NULL){
+        fprintf(f, "DIFFICULTY=%d\nWIDTH=%d\nHEIGHT=%d\nAUTO_RESIZE=%d", s->difficulty, s->terminalSize.w, s->terminalSize.h, s->autoResize);
+        fclose(f);
+    }
 }
 
-initSettingsFile(Settings *s){
+void initSettings(Settings *s){
     TerminalSize ts;
 
         ts.w = 120;
@@ -22,32 +24,57 @@ initSettingsFile(Settings *s){
 
         s->difficulty = EASY;
         s->terminalSize = ts;
+        s->autoResize = false;
 
         saveSettings(s);
 }
 
 void loadSettings(Settings *s){
-    FILE *f = fopen(settingsPath, 'r');
-    
-    
+    FILE *f = NULL;
+    fopen_s(&f, settingsPath, "r");
+
     if(f == NULL){
-        fclose(f);
-        initSettingsFile(s);
+        initSettings(s);
         return;
     }
 
+    int settingValue;
     int tmp;
-    fscanf(f, " DIFFICULTY=%d", s->difficulty);
-    if(tmp == EOF || tmp == 0)
-        initSettingsFile(s);
+    
+    tmp = fscanf_s(f, " DIFFICULTY=%d", &settingValue); //idk hogy lehetne ebbol loopot csinalni
+    if(tmp == EOF || tmp == 0){
+        initSettings(s);
+        return;
+    }
+    else
+        s->difficulty = (Difficulty)settingValue;
 
-    fscanf(f, " WIDTH=%d", s->terminalSize.w);
-    if(tmp == EOF || tmp == 0)
-        initSettingsFile(s);
 
-    fscanf(f, " HEIGHT=%d", s->terminalSize.h);
-    if(tmp == EOF || tmp == 0)
-        initSettingsFile(s);
+    tmp = fscanf_s(f, " WIDTH=%d", &settingValue);
+    if(tmp == EOF || tmp == 0){
+        initSettings(s);
+        return;
+    }
+    else
+        s->terminalSize.w = settingValue;
+
+
+    tmp = fscanf_s(f, " HEIGHT=%d", &settingValue);
+    if(tmp == EOF || tmp == 0){
+        initSettings(s);
+        return;
+    }
+    else
+        s->terminalSize.h = settingValue;
+
+
+    tmp = fscanf_s(f, " AUTO_RESIZE=%d", &settingValue);
+    if(tmp == EOF || tmp == 0){
+        initSettings(s);
+        return;
+    }
+    else
+        s->autoResize = settingValue != 0;
 
     fclose(f);
 }
@@ -71,7 +98,8 @@ char * difficultyToStr(Difficulty d){
 typedef enum{
     DIFFICULTY,
     WIDTH,
-    HEIGHT
+    HEIGHT,
+    AUTO_RESIZE
 } Setting;
 
 void drawDifficulty(Settings *s, EconioColor backColor){
@@ -79,7 +107,7 @@ void drawDifficulty(Settings *s, EconioColor backColor){
     printf("<");
     econio_textbackground(backColor);
     printf("%s", difficultyToStr(s->difficulty));
-    econio_textbackground(COL_WHITE);
+    econio_textbackground(COL_BLACK);
     printf(">");
 }
 
@@ -88,7 +116,7 @@ void drawTerminalH(Settings *s, EconioColor backColor){
     printf("<");
     econio_textbackground(backColor);
     printf("%d", s->terminalSize.w);
-    econio_textbackground(COL_WHITE);
+    econio_textbackground(COL_BLACK);
     printf(">");
 }
 
@@ -97,29 +125,49 @@ void drawTerminalW(Settings *s, EconioColor backColor){
     printf("<");
     econio_textbackground(backColor);
     printf("%d", s->terminalSize.h);
-    econio_textbackground(COL_WHITE);
+    econio_textbackground(COL_BLACK);
+    printf(">");
+}
+
+void drawAutoResize(Settings *s, EconioColor backColor){
+    printf("auto resize on open: ");
+    printf("<");
+    econio_textbackground(backColor);
+    printf("%s", s->autoResize ? "on" : "off");
+    econio_textbackground(COL_BLACK);
     printf(">");
 }
 
 void drawSettings(Settings *s, Setting selected){
-    econio_clrscr();
-    drawDifficulty(s, selected == DIFFICULTY ? COL_BLUE : COL_WHITE);
-    printf("\n\n");
-    printf("the below settings are not supported in all terminals (on thoose they do nothing)\n");
-    drawTerminalH(s, selected == WIDTH ? COL_BLUE : COL_WHITE);
-    printf("\n");
-    drawTerminalW(s, selected == HEIGHT ? COL_BLUE : COL_WHITE);
+    econio_gotoxy(0,0);
+    drawDifficulty(s, selected == DIFFICULTY ? COL_BLUE : COL_BLACK);
+    printf("          ");
+
+    econio_gotoxy(0,2);
+    printf("the below settings are not supported in all terminals");
+    
+    econio_gotoxy(0,4);
+    drawTerminalH(s, selected == WIDTH ? COL_BLUE : COL_BLACK);
+    printf("          ");
+
+    econio_gotoxy(0,5);
+    drawTerminalW(s, selected == HEIGHT ? COL_BLUE : COL_BLACK);
+    printf("          ");
+
+    econio_gotoxy(0,6);
+    drawAutoResize(s, selected == AUTO_RESIZE ? COL_BLUE : COL_BLACK);
+    printf("          ");
 }
 
 void moveSelection(Setting *selected, int direction){
     if(direction < 0){
         if(*selected == DIFFICULTY)
-            *selected = HEIGHT;
+            *selected = AUTO_RESIZE;
         else
             (*selected)--;
     }
     else{
-        if(*selected == HEIGHT)
+        if(*selected == AUTO_RESIZE)
             *selected = DIFFICULTY;
         else
             (*selected)++;
@@ -168,16 +216,18 @@ void changeSelectedSetting(Settings *s, Setting selected, int direction){
             s->terminalSize.h++;
         resizeTerminal(s->terminalSize.w, s->terminalSize.h);
         break;
+    case AUTO_RESIZE:
+        s->autoResize = !s->autoResize;
+        break;
     }
 }
 
 void settingsMenu(Settings *s){
-    Settings prev;
-    prev.difficulty = s->difficulty;
-    prev.terminalSize = s->terminalSize;
+    Settings prev = *s;
 
     Setting selected = DIFFICULTY;
 
+    econio_clrscr();
     drawSettings(s, selected);
 
     while(true){
@@ -211,6 +261,7 @@ void settingsMenu(Settings *s){
 
             case KEY_ESCAPE:
                 *s = prev;
+                return;
 
             case KEY_ENTER:
             case 13:
