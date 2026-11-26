@@ -242,7 +242,6 @@ int thaLoop(GameState *gs){
 
 /// @brief Initializes and runs a game using the supplied settings.
 /// @param s game settings to use
-/// @return the snake length when the game ends
 void runGame(Settings *s){
     econio_clrscr();
 
