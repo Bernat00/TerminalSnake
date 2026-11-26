@@ -8,6 +8,8 @@
 
 const char settingsPath[] = "settings.txt";
 
+/// @brief Writes out the settings into a file.
+/// @param s the settings to write
 void saveSettings(Settings *s){
     FILE *f = NULL;
     fopen_s(&f, settingsPath, "w");
@@ -17,6 +19,8 @@ void saveSettings(Settings *s){
     }
 }
 
+/// @brief Initialises a settings struct with default values and saves those settings.
+/// @param s the settings to initialize
 void initSettings(Settings *s){
     TerminalSize ts;
 
@@ -30,6 +34,8 @@ void initSettings(Settings *s){
         saveSettings(s);
 }
 
+/// @brief Loads settings from the saved file if that is not possible, it loads defaults
+/// @param s the pointer in witch it loads the settings
 void loadSettings(Settings *s){
     FILE *f = NULL;
     fopen_s(&f, settingsPath, "r");
@@ -80,6 +86,9 @@ void loadSettings(Settings *s){
     fclose(f);
 }
 
+/// @brief Translates a Difficulty enum value to its matching string.
+/// @param d the difficulty
+/// @return the string
 char * difficultyToStr(Difficulty d){
     switch (d)
     {
@@ -103,6 +112,9 @@ typedef enum{
     AUTO_RESIZE
 } Setting;
 
+/// @brief Draws the difficulty setting.
+/// @param s settings to display
+/// @param backColor background color for the setting value
 void drawDifficulty(Settings *s, EconioColor backColor){
     printf("difficulty:      ");
     printf("<");
@@ -112,6 +124,9 @@ void drawDifficulty(Settings *s, EconioColor backColor){
     printf(">");
 }
 
+/// @brief Draws the terminal width setting.
+/// @param s settings to display
+/// @param backColor background color for the setting value
 void drawTerminalH(Settings *s, EconioColor backColor){
     printf("terminal width:  ");
     printf("<");
@@ -121,6 +136,9 @@ void drawTerminalH(Settings *s, EconioColor backColor){
     printf(">");
 }
 
+/// @brief Draws the terminal height setting.
+/// @param s settings to display
+/// @param backColor background color for the setting value
 void drawTerminalW(Settings *s, EconioColor backColor){
     printf("terminal height: ");
     printf("<");
@@ -130,6 +148,9 @@ void drawTerminalW(Settings *s, EconioColor backColor){
     printf(">");
 }
 
+/// @brief Draws the automatic resize-on-open setting.
+/// @param s settings to display
+/// @param backColor background color for the setting value
 void drawAutoResize(Settings *s, EconioColor backColor){
     printf("auto resize on open: ");
     printf("<");
@@ -139,6 +160,9 @@ void drawAutoResize(Settings *s, EconioColor backColor){
     printf(">");
 }
 
+/// @brief Draws all settings and highlights the selected one
+/// @param s settings to display
+/// @param selected setting to highlight
 void drawSettings(Settings *s, Setting selected){
     econio_gotoxy(0,0);
     drawDifficulty(s, selected == DIFFICULTY ? COL_BLUE : COL_BLACK);
@@ -160,6 +184,9 @@ void drawSettings(Settings *s, Setting selected){
     printf("          ");
 }
 
+/// @brief Moves the selection to the previous or next setting.
+/// @param selected selected setting to update
+/// @param direction negative for previous, positive for next
 void moveSelection(Setting *selected, int direction){
     if(direction < 0){
         if(*selected == DIFFICULTY)
@@ -175,6 +202,9 @@ void moveSelection(Setting *selected, int direction){
     }
 }
 
+/// @brief Changes the difficulty to the previous or next level.
+/// @param s settings to update
+/// @param direction negative for previous, positive for next
 void changeDifficulty(Settings *s, int direction){
     if(direction < 0){
         if(s->difficulty == EASY)
@@ -194,6 +224,10 @@ void changeDifficulty(Settings *s, int direction){
     }
 }
 
+/// @brief Applies a left or right change to the selected setting
+/// @param s settings to update
+/// @param selected setting to change
+/// @param direction negative for left, positive for right
 void changeSelectedSetting(Settings *s, Setting selected, int direction){
     switch(selected){
     case DIFFICULTY:
@@ -223,6 +257,8 @@ void changeSelectedSetting(Settings *s, Setting selected, int direction){
     }
 }
 
+/// @brief Runs the interactive settings menu.
+/// @param s settings to edit; Enter saves changes and Escape discards them
 void settingsMenu(Settings *s){
     Settings prev = *s;
 

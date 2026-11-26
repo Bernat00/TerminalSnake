@@ -51,6 +51,9 @@ int mapToAppState(MenuOption opt){
         }
 }
 
+/// @brief Draws all the menu items on screen
+/// @param ts the size of the terminal (for centering text)
+/// @param selectedMenuINdex witch menu item should be highlited
 void drawMenu(TerminalSize *ts, int selectedMenuINdex){
     for (int i = 0; i < MENU_ITEM_COUNT; i++)
     {
