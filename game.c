@@ -20,6 +20,16 @@ typedef enum
 const char _snakebody = 219;
 const char *snakeBodyP = &_snakebody;
 
+/// @brief Compares two integer positions for sorting
+/// @param a pointer to the first position
+/// @param b pointer to the second position
+/// @return a negative value if a is smaller, a positive value if b is smaller, or zero if equal
+int comparePositions(const void *a, const void *b){
+    int positionA = *(const int *)a;
+    int positionB = *(const int *)b;
+    return (positionA > positionB) - (positionA < positionB);
+}
+
 
 
 /// @brief Determines whether the snake hit an apple, itself, or a wall.
@@ -126,34 +136,38 @@ Point calcNextHeadPos(GameState *gs){
 
 /// @brief generates a random position for the apple and places it into the GameState and prints it on the sreen
 /// @param gs the GameState
-void placeRandomApple(GameState *gs){
+bool placeRandomApple(GameState *gs){
     int snakeLen = snakeGetLen(&gs->snake);
+    int totalCells = gs->settings.terminalSize.w * gs->settings.terminalSize.h;
+    int availableCells = totalCells - snakeLen;
 
-    int lenWOSnake = gs->settings.terminalSize.w * gs->settings.terminalSize.h - snakeLen;
-    int *occupied = (int*) malloc(sizeof(int) * snakeLen);
+    if (availableCells <= 0)
+        return false;
+
+    int *occupied = malloc(sizeof(int) * snakeLen);
+    if (occupied == NULL) {
+        return false;
+    }
 
     int i = 0;
     for (SnakeNode *n = gs->snake.head; n != NULL; n = n->next, i++)
     {
         occupied[i] = n->value.x + (gs->settings.terminalSize.w * n->value.y);
     }
-    
 
-    int generated = rand() % lenWOSnake;
+    qsort(occupied, snakeLen, sizeof(*occupied), comparePositions); //ez igy nem a legszebb
 
-    int correction = 0;
+    int generated = rand() % availableCells;
+
     for (i = 0; i < snakeLen; i++)
     {
-        if(occupied[i] <= generated){
-            correction++;
-        }
-        else break;
+        if (occupied[i] <= generated)
+            generated++;
+        else
+            break;
     }
 
     free(occupied);
-
-    generated += correction;
-    
 
     int y = generated / gs->settings.terminalSize.w;
 
@@ -163,6 +177,7 @@ void placeRandomApple(GameState *gs){
     econio_textcolor(COL_RED);
     econio_gotoxy(gs->apple.x, gs->apple.y);
     printf(snakeBodyP);
+    return true;
 }
 
 
@@ -197,7 +212,8 @@ int thaLoop(GameState *gs){
             econio_textcolor(COL_GREEN);
             econio_gotoxy(next.x, next.y);
             printf(snakeBodyP);
-            placeRandomApple(gs);
+            if (!placeRandomApple(gs))
+                return snakeGetLen(&gs->snake) - 4;
             break;
 
 
