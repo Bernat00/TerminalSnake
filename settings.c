@@ -40,50 +40,30 @@ void loadSettings(Settings *s){
     FILE *f = NULL;
     fopen_s(&f, settingsPath, "r");
 
-    if(f == NULL){
+    int difficulty;
+    int width;
+    int height;
+    int autoResize;
+    bool valid = f != NULL;
+
+    if (valid) {
+        valid = fscanf_s(f, " DIFFICULTY=%d WIDTH=%d HEIGHT=%d AUTO_RESIZE=%d",
+                         &difficulty, &width, &height, &autoResize) == 4
+            && (difficulty == EASY || difficulty == MEDIUM || difficulty == HARD)
+            && width >= 20
+            && height >= 10
+            && (autoResize == 0 || autoResize == 1);
+    }        
+    else{
+        fclose(f);
         initSettings(s);
         return;
     }
 
-    int settingValue;
-    int tmp;
-    
-    tmp = fscanf_s(f, " DIFFICULTY=%d", &settingValue); //idk hogy lehetne ebbol loopot csinalni
-    if(tmp == EOF || tmp == 0){
-        initSettings(s);
-        return;
-    }
-    else
-        s->difficulty = (Difficulty)settingValue;
-
-
-    tmp = fscanf_s(f, " WIDTH=%d", &settingValue);
-    if(tmp == EOF || tmp == 0){
-        initSettings(s);
-        return;
-    }
-    else
-        s->terminalSize.w = settingValue;
-
-
-    tmp = fscanf_s(f, " HEIGHT=%d", &settingValue);
-    if(tmp == EOF || tmp == 0){
-        initSettings(s);
-        return;
-    }
-    else
-        s->terminalSize.h = settingValue;
-
-
-    tmp = fscanf_s(f, " AUTO_RESIZE=%d", &settingValue);
-    if(tmp == EOF || tmp == 0){
-        initSettings(s);
-        return;
-    }
-    else
-        s->autoResize = settingValue != 0;
-
-    fclose(f);
+    s->difficulty = (Difficulty)difficulty;
+    s->terminalSize.w = width;
+    s->terminalSize.h = height;
+    s->autoResize = autoResize != 0;
 }
 
 /// @brief Translates a Difficulty enum value to its matching string.
