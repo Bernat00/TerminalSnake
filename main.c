@@ -18,9 +18,6 @@ int main() {
     Settings settings;
     loadSettings(&settings);
 
-    econio_clrscr();
-    printf("w: %d\th: %d", settings.terminalSize.w, settings.terminalSize.h);
-    econio_sleep(2);
     
     TerminalSize tmpTs;
     if (!get_terminal_size(&tmpTs)){
@@ -38,11 +35,6 @@ int main() {
     }
 
     resizeTerminal(settings.terminalSize.w, settings.terminalSize.h);
-    
-    
-    econio_clrscr();
-    printf("w: %d\th: %d", settings.terminalSize.w, settings.terminalSize.h);
-    econio_sleep(2);
     
 
     econio_rawmode();
