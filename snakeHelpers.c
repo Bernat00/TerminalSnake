@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "econio.h"
+#include "snakeHelpers.h"
 #include "states.h"
 #include "debugmalloc.h"
 

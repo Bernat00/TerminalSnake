@@ -2,9 +2,12 @@
 #include <stdbool.h>
 #include <time.h>
 #include <string.h>
+#include <stdlib.h>
 #include "econio.h"
+#include "game.h"
 #include "states.h"
-#include "snakeHelpers.c"
+#include "snakeHelpers.h"
+#include "debugmalloc.h"
 
 
 typedef enum

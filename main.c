@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include "econio.h"
-#include "mainMenu.c"
-#include "game.c"
+#include "mainMenu.h"
+#include "game.h"
 #include "terminalHelpers.h"
-#include "settings.c"
+#include "settings.h"
 
 
 

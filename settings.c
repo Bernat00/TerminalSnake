@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include "econio.h"
+#include "settings.h"
 #include "states.h"
 #include "terminalHelpers.h"
 
