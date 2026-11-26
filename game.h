@@ -3,6 +3,6 @@
 
 #include "states.h"
 
-int runGame(Settings *s);
+void runGame(Settings *s);
 
 #endif

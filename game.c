@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <time.h>
-#include <string.h>
+#include <math.h>
 #include <stdlib.h>
 #include "econio.h"
 #include "game.h"
@@ -214,7 +214,7 @@ int thaLoop(GameState *gs){
         
         
         case SELF_OR_WALL:
-            return snakeGetLen(&(gs->snake));
+            return snakeGetLen(&(gs->snake)) - 4;
         } 
 
 
@@ -243,7 +243,7 @@ int thaLoop(GameState *gs){
 /// @brief Initializes and runs a game using the supplied settings.
 /// @param s game settings to use
 /// @return the snake length when the game ends
-int runGame(Settings *s){
+void runGame(Settings *s){
     econio_clrscr();
 
     GameState gs;
@@ -283,10 +283,13 @@ int runGame(Settings *s){
     econio_gotoxy(apple.x, apple.y);
     printf(snakeBodyP);
 
-    int tmp = thaLoop(&gs);
+    int score = thaLoop(&gs);
     snakeFree(&gs.snake);
 
     econio_textcolor(COL_WHITE);
-    return tmp;
-
+    
+    econio_clrscr();
+    econio_gotoxy(s->terminalSize.w/2 - (score==0? 1 : (int)log10(score) + 7) / 2 , s->terminalSize.h/2);
+    printf("score: %d", score);
+    econio_sleep(2);
 }
