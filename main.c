@@ -28,18 +28,18 @@ int main() {
     }
     else {
         TERMINAL_GETSIZE_SUPPORT = true;
+
+        if(!settings.autoResize){
+            settings.terminalSize = tmpTs;
+        }
     }
 
-    if(!settings.autoResize){
-        settings.terminalSize = tmpTs;
-    }
-
+    
     resizeTerminal(settings.terminalSize.w, settings.terminalSize.h);
-    
 
+    
     econio_rawmode();
-
-    
+   
     AppState state;
     do{
         state = mainMenu(&settings);

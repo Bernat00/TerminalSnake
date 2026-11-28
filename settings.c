@@ -54,8 +54,11 @@ void loadSettings(Settings *s){
             && height >= 10
             && (autoResize == 0 || autoResize == 1);
     }        
-    else{
+    
+    if(f != NULL)
         fclose(f);
+        
+    if (!valid){
         initSettings(s);
         return;
     }

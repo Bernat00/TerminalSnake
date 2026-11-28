@@ -17,7 +17,7 @@ typedef enum
     APPLE
 } Collidable;
 
-const char _snakebody = 219;
+const char _snakebody[] = {219, "\n"};
 const char *snakeBodyP = &_snakebody;
 
 /// @brief Compares two integer positions for sorting
