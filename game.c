@@ -17,8 +17,7 @@ typedef enum
     APPLE
 } Collidable;
 
-const char _snakebody[] = {219, "\n"};
-const char *snakeBodyP = &_snakebody;
+const char snakeBody[] = "\xDB";
 
 /// @brief Compares two integer positions for sorting
 /// @param a pointer to the first position
@@ -176,7 +175,7 @@ bool placeRandomApple(GameState *gs){
 
     econio_textcolor(COL_RED);
     econio_gotoxy(gs->apple.x, gs->apple.y);
-    printf(snakeBodyP);
+    printf(snakeBody);
     return true;
 }
 
@@ -211,7 +210,7 @@ int thaLoop(GameState *gs){
         case APPLE:
             econio_textcolor(COL_GREEN);
             econio_gotoxy(next.x, next.y);
-            printf(snakeBodyP);
+            printf(snakeBody);
             if (!placeRandomApple(gs))
                 return snakeGetLen(&gs->snake) - 4;
             break;
@@ -220,7 +219,7 @@ int thaLoop(GameState *gs){
         case NONE:
             econio_textcolor(COL_GREEN); //ez se tul szep de idk
             econio_gotoxy(next.x, next.y);
-            printf(snakeBodyP);
+            printf(snakeBody);
 
             econio_gotoxy(gs->snake.tail->value.x, gs->snake.tail->value.y);
             printf(" ");
@@ -282,7 +281,7 @@ void runGame(Settings *s){
     for(SnakeNode *n = gs.snake.head; n != NULL; n = n->next){
         econio_textcolor(COL_GREEN);
         econio_gotoxy(n->value.x, n->value.y);
-        printf(snakeBodyP);
+        printf(snakeBody);
     }
     
     Point apple;
@@ -296,7 +295,7 @@ void runGame(Settings *s){
     gs.apple = apple;
     econio_textcolor(COL_RED);
     econio_gotoxy(apple.x, apple.y);
-    printf(snakeBodyP);
+    printf(snakeBody);
 
     int score = thaLoop(&gs);
     snakeFree(&gs.snake);

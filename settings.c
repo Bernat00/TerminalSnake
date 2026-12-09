@@ -40,10 +40,10 @@ void loadSettings(Settings *s){
     FILE *f = NULL;
     fopen_s(&f, settingsPath, "r");
 
-    int difficulty;
-    int width;
-    int height;
-    int autoResize;
+    int difficulty = 0;
+    int width = 0;
+    int height = 0;
+    int autoResize = 0;
     bool valid = f != NULL;
 
     if (valid) {
