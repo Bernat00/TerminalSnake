@@ -1,11 +1,11 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <Windows.h>
 #include "econio.h"
 #include "mainMenu.h"
 #include "game.h"
 #include "terminalHelpers.h"
 #include "settings.h"
-#include <Windows.h>
 
 
 /// @brief Starts the application and controls its main state loop.
