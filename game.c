@@ -17,7 +17,11 @@ typedef enum
     APPLE
 } Collidable;
 
+#ifdef _WIN32
 const char snakeBody[] = "\xDB";
+#else
+const char snakeBody[] = "\xE2\x96\x88";
+#endif
 
 /// @brief Compares two integer positions for sorting
 /// @param a pointer to the first position

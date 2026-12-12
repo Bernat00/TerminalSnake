@@ -10,6 +10,10 @@
 
 /// @brief Starts the application and controls its main state loop.
 int main() {
+    #ifdef _WIN32
+    SetConsoleOutputCP(437);
+    #endif
+
     econio_set_title("TerminalSnake");
     printf("\033[?25l");
     fflush(stdout);
