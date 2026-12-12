@@ -5,7 +5,7 @@
 #include "game.h"
 #include "terminalHelpers.h"
 #include "settings.h"
-
+#include <Windows.h>
 
 
 /// @brief Starts the application and controls its main state loop.
