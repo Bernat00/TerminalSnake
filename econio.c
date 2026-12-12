@@ -35,6 +35,8 @@ static WORD colormap[] = {
 #define STDOUT GetStdHandle(STD_OUTPUT_HANDLE)
 
 void econio_gotoxy(int x, int y) {
+    fflush(stdout);
+
     COORD dwCursorPosition;
     dwCursorPosition.X = (SHORT) x;
     dwCursorPosition.Y = (SHORT) y;
